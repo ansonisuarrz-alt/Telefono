@@ -1,0 +1,260 @@
+import React, { useMemo, useState } from "react"; import { motion } from "framer-motion"; import { Smartphone, ShieldCheck, Search, Pencil, Plus, Trash2, Database, Settings2, Image as ImageIcon, Tag, ReceiptText, Save } from "lucide-react"; import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"; import { Button } from "@/components/ui/button"; import { Input } from "@/components/ui/input"; import { Textarea } from "@/components/ui/textarea"; import { Badge } from "@/components/ui/badge"; import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"; import { Label } from "@/components/ui/label"; import { Separator } from "@/components/ui/separator";
+
+const initialPhones = [ { id: 1, title: "Galaxy Nova X", brand: "Samsung", price: 2899000, oldPrice: 3299000, storage: "256 GB", ram: "8 GB", color: "Azul Eléctrico", image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?q=80&w=1200&auto=format&fit=crop", shortDetails: "Pantalla AMOLED, cámara 108 MP, batería de larga duración.", description: "Teléfono premium con excelente rendimiento, ideal para redes, fotos, juegos y trabajo diario.", stock: 12, featured: true, }, { id: 2, title: "iFruit Pro Max", brand: "Apple", price: 5199000, oldPrice: 5499000, storage: "512 GB", ram: "8 GB", color: "Titanio", image: "https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?q=80&w=1200&auto=format&fit=crop", shortDetails: "Diseño elegante, video profesional, chip de alto rendimiento.", description: "Equipo tope de gama para usuarios que quieren potencia, cámara y prestigio en un solo dispositivo.", stock: 7, featured: true, }, { id: 3, title: "Redmi Turbo Lite", brand: "Xiaomi", price: 1299000, oldPrice: 1499000, storage: "128 GB", ram: "6 GB", color: "Negro Mate", image: "https://images.unsplash.com/photo-1580910051074-3eb694886505?q=80&w=1200&auto=format&fit=crop", shortDetails: "Buen precio, carga rápida y rendimiento equilibrado.", description: "Una opción muy atractiva para quien busca un teléfono moderno, bonito y accesible.", stock: 20, featured: false, }, ];
+
+function formatCOP(value) { return new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0, }).format(value || 0); }
+
+export default function PhoneStorePrototype() { const [phones, setPhones] = useState(initialPhones); const [search, setSearch] = useState(""); const [selectedId, setSelectedId] = useState(initialPhones[0].id); const [form, setForm] = useState(initialPhones[0]);
+
+const filteredPhones = useMemo(() => { const q = search.trim().toLowerCase(); if (!q) return phones; return phones.filter((p) => [p.title, p.brand, p.color, p.storage, p.shortDetails] .join(" ") .toLowerCase() .includes(q) ); }, [phones, search]);
+
+const featuredPhones = phones.filter((p) => p.featured);
+
+const selectPhone = (phone) => { setSelectedId(phone.id); setForm(phone); };
+
+const updateForm = (key, value) => { setForm((prev) => ({ ...prev, [key]: value })); };
+
+const savePhone = () => { setPhones((prev) => prev.map((p) => (p.id === form.id ? { ...form, price: Number(form.price), oldPrice: Number(form.oldPrice), stock: Number(form.stock) } : p)) ); };
+
+const addPhone = () => { const next = { id: Date.now(), title: "Nuevo teléfono", brand: "Marca", price: 999000, oldPrice: 1199000, storage: "128 GB", ram: "6 GB", color: "Blanco", image: "https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?q=80&w=1200&auto=format&fit=crop", shortDetails: "Carga rápida, buen rendimiento y diseño moderno.", description: "Agrega aquí la descripción completa del producto.", stock: 5, featured: false, }; setPhones((prev) => [next, ...prev]); setSelectedId(next.id); setForm(next); };
+
+const deletePhone = (id) => { const updated = phones.filter((p) => p.id !== id); setPhones(updated); if (updated.length) { setSelectedId(updated[0].id); setForm(updated[0]); } };
+
+return ( <div className="min-h-screen bg-[radial-gradient(circle_at_top_left,_#fff1f2,_#e0f2fe_30%,_#eef2ff_60%,_#f5f3ff)] text-slate-800"> <div className="mx-auto max-w-7xl p-4 md:p-8"> <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="mb-6 grid gap-4 lg:grid-cols-[1.4fr_0.9fr]" > <Card className="overflow-hidden rounded-3xl border-0 bg-white/80 shadow-2xl backdrop-blur"> <CardContent className="p-6 md:p-8"> <div className="flex flex-wrap items-center justify-between gap-4"> <div> <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-fuchsia-100 px-3 py-1 text-sm font-medium text-fuchsia-700"> <Smartphone className="h-4 w-4" /> Tienda premium de teléfonos </div> <h1 className="text-3xl font-black tracking-tight md:text-5xl"> Prueba inicial de tienda de celulares </h1> <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 md:text-base"> Diseño colorido, profesional y pensado para crecer luego a una versión real con backend, SQL y app en Flutter. </p> </div> <div className="grid grid-cols-2 gap-3"> <div className="rounded-2xl bg-cyan-50 p-4"> <p className="text-xs font-semibold uppercase text-cyan-700">Productos</p> <p className="mt-1 text-2xl font-black">{phones.length}</p> </div> <div className="rounded-2xl bg-violet-50 p-4"> <p className="text-xs font-semibold uppercase text-violet-700">Destacados</p> <p className="mt-1 text-2xl font-black">{featuredPhones.length}</p> </div> </div> </div> </CardContent> </Card>
+
+<Card className="rounded-3xl border-0 bg-gradient-to-br from-slate-900 via-violet-900 to-fuchsia-700 text-white shadow-2xl">
+        <CardContent className="p-6 md:p-8">
+          <div className="mb-4 flex items-center gap-2 text-sm font-medium text-white/80">
+            <Database className="h-4 w-4" />
+            Arquitectura pensada para SQL
+          </div>
+          <h2 className="text-2xl font-black">Estructura sugerida</h2>
+          <div className="mt-4 space-y-3 text-sm text-white/90">
+            <p>• Tabla <strong>phones</strong>: título, marca, precio, imagen, stock, descripción, detalles.</p>
+            <p>• Panel admin para crear, editar y borrar teléfonos.</p>
+            <p>• Luego se puede migrar a Flutter usando la misma API.</p>
+          </div>
+          <div className="mt-5 rounded-2xl bg-white/10 p-4 text-sm">
+            Esta demo funciona en memoria solo para mostrar el estilo, la experiencia de compra y cómo se vería el panel.
+          </div>
+        </CardContent>
+      </Card>
+    </motion.div>
+
+    <Tabs defaultValue="store" className="space-y-6">
+      <TabsList className="grid w-full grid-cols-2 rounded-2xl bg-white p-1 shadow-lg">
+        <TabsTrigger value="store" className="rounded-xl">Tienda</TabsTrigger>
+        <TabsTrigger value="admin" className="rounded-xl">Panel admin</TabsTrigger>
+      </TabsList>
+
+      <TabsContent value="store" className="space-y-6">
+        <Card className="rounded-3xl border-0 bg-white/80 shadow-xl backdrop-blur">
+          <CardContent className="p-4 md:p-6">
+            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+              <div>
+                <h3 className="text-2xl font-black">Catálogo disponible</h3>
+                <p className="text-sm text-slate-600">Busca por modelo, marca, color o almacenamiento.</p>
+              </div>
+              <div className="relative w-full md:max-w-md">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Input
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Buscar teléfono..."
+                  className="h-11 rounded-2xl border-slate-200 bg-white pl-10"
+                />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          {filteredPhones.map((phone, index) => (
+            <motion.div
+              key={phone.id}
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, delay: index * 0.05 }}
+            >
+              <Card className="group overflow-hidden rounded-3xl border-0 bg-white shadow-xl transition-all hover:-translate-y-1 hover:shadow-2xl">
+                <div className="relative aspect-[4/3] overflow-hidden">
+                  <img
+                    src={phone.image}
+                    alt={phone.title}
+                    className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                  />
+                  <div className="absolute left-3 top-3 flex gap-2">
+                    <Badge className="rounded-full bg-fuchsia-600 text-white hover:bg-fuchsia-600">{phone.brand}</Badge>
+                    {phone.featured && (
+                      <Badge className="rounded-full bg-cyan-500 text-white hover:bg-cyan-500">Destacado</Badge>
+                    )}
+                  </div>
+                </div>
+                <CardContent className="p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h4 className="text-xl font-black leading-tight">{phone.title}</h4>
+                      <p className="mt-1 text-sm text-slate-500">{phone.color} · {phone.storage} · {phone.ram}</p>
+                    </div>
+                    <div className="rounded-2xl bg-emerald-50 px-3 py-1 text-sm font-bold text-emerald-700">
+                      Stock {phone.stock}
+                    </div>
+                  </div>
+
+                  <p className="mt-4 text-sm leading-6 text-slate-600">{phone.shortDetails}</p>
+
+                  <div className="mt-5 flex items-end justify-between">
+                    <div>
+                      <p className="text-xs text-slate-400 line-through">{formatCOP(phone.oldPrice)}</p>
+                      <p className="text-2xl font-black text-slate-900">{formatCOP(phone.price)}</p>
+                    </div>
+                    <Button className="rounded-2xl bg-slate-900 px-5 hover:bg-slate-800">Ver detalles</Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          ))}
+        </div>
+      </TabsContent>
+
+      <TabsContent value="admin">
+        <div className="grid gap-6 xl:grid-cols-[0.95fr_1.35fr]">
+          <Card className="rounded-3xl border-0 bg-white shadow-xl">
+            <CardHeader className="pb-3">
+              <div className="flex items-center justify-between gap-3">
+                <CardTitle className="flex items-center gap-2 text-xl font-black">
+                  <Settings2 className="h-5 w-5" />
+                  Inventario
+                </CardTitle>
+                <Button onClick={addPhone} className="rounded-2xl">
+                  <Plus className="mr-2 h-4 w-4" />
+                  Nuevo
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {phones.map((phone) => (
+                <button
+                  key={phone.id}
+                  onClick={() => selectPhone(phone)}
+                  className={`w-full rounded-2xl border p-3 text-left transition ${selectedId === phone.id ? "border-fuchsia-400 bg-fuchsia-50" : "border-slate-200 bg-white hover:bg-slate-50"}`}
+                >
+                  <div className="flex items-center gap-3">
+                    <img src={phone.image} alt={phone.title} className="h-16 w-16 rounded-2xl object-cover" />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-3">
+                        <p className="truncate font-bold">{phone.title}</p>
+                        <Badge variant="outline" className="rounded-full">{phone.brand}</Badge>
+                      </div>
+                      <p className="mt-1 text-sm text-slate-500">{formatCOP(phone.price)}</p>
+                    </div>
+                  </div>
+                </button>
+              ))}
+            </CardContent>
+          </Card>
+
+          <Card className="rounded-3xl border-0 bg-white shadow-xl">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-xl font-black">
+                <Pencil className="h-5 w-5" />
+                Editor del producto
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="space-y-2">
+                  <Label>Título</Label>
+                  <div className="relative">
+                    <Tag className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <Input value={form.title} onChange={(e) => updateForm("title", e.target.value)} className="pl-10" />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label>Marca</Label>
+                  <Input value={form.brand} onChange={(e) => updateForm("brand", e.target.value)} />
+                </div>
+                <div className="space-y-2">
+                  <Label>Precio actual</Label>
+                  <Input type="number" value={form.price} onChange={(e) => updateForm("price", e.target.value)} />
+                </div>
+                <div className="space-y-2">
+                  <Label>Precio anterior</Label>
+                  <Input type="number" value={form.oldPrice} onChange={(e) => updateForm("oldPrice", e.target.value)} />
+                </div>
+                <div className="space-y-2">
+                  <Label>Almacenamiento</Label>
+                  <Input value={form.storage} onChange={(e) => updateForm("storage", e.target.value)} />
+                </div>
+                <div className="space-y-2">
+                  <Label>RAM</Label>
+                  <Input value={form.ram} onChange={(e) => updateForm("ram", e.target.value)} />
+                </div>
+                <div className="space-y-2">
+                  <Label>Color</Label>
+                  <Input value={form.color} onChange={(e) => updateForm("color", e.target.value)} />
+                </div>
+                <div className="space-y-2">
+                  <Label>Stock</Label>
+                  <Input type="number" value={form.stock} onChange={(e) => updateForm("stock", e.target.value)} />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label>URL de la imagen</Label>
+                <div className="relative">
+                  <ImageIcon className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                  <Input value={form.image} onChange={(e) => updateForm("image", e.target.value)} className="pl-10" />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label>Detalles cortos</Label>
+                <Textarea value={form.shortDetails} onChange={(e) => updateForm("shortDetails", e.target.value)} rows={3} />
+              </div>
+
+              <div className="space-y-2">
+                <Label>Descripción completa</Label>
+                <div className="relative">
+                  <ReceiptText className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                  <Textarea value={form.description} onChange={(e) => updateForm("description", e.target.value)} rows={5} className="pl-10" />
+                </div>
+              </div>
+
+              <Separator />
+
+              <div className="grid gap-4 md:grid-cols-[0.9fr_1.1fr]">
+                <div className="overflow-hidden rounded-3xl border bg-slate-50">
+                  <img src={form.image} alt={form.title} className="aspect-square w-full object-cover" />
+                </div>
+                <div className="rounded-3xl bg-gradient-to-br from-cyan-50 via-white to-fuchsia-50 p-5">
+                  <div className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-500">
+                    <ShieldCheck className="h-4 w-4" />
+                    Vista previa administrativa
+                  </div>
+                  <h3 className="text-2xl font-black">{form.title}</h3>
+                  <p className="mt-1 text-sm text-slate-500">{form.brand} · {form.color}</p>
+                  <p className="mt-3 text-3xl font-black">{formatCOP(form.price)}</p>
+                  <p className="mt-3 text-sm leading-6 text-slate-600">{form.description}</p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-3">
+                <Button onClick={savePhone} className="rounded-2xl bg-fuchsia-600 hover:bg-fuchsia-700">
+                  <Save className="mr-2 h-4 w-4" />
+                  Guardar cambios
+                </Button>
+                <Button variant="outline" onClick={() => deletePhone(form.id)} className="rounded-2xl border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700">
+                  <Trash2 className="mr-2 h-4 w-4" />
+                  Eliminar
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </TabsContent>
+    </Tabs>
+  </div>
+</div>
+
+); }
